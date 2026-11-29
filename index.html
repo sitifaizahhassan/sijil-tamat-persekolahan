@@ -5,47 +5,498 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sistem Sijil Berhenti Sekolah</title>
 <style>
-*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f0f2f5;color:#1a1a1a}header{background:#0b5394;color:#fff;padding:16px 24px;display:flex;justify-content:space-between;align-items:center}header h1{margin:0;font-size:20px}.who{font-size:13px;opacity:.9}.container{max-width:1100px;margin:20px auto;padding:0 16px}.card{background:#fff;border-radius:8px;padding:20px;margin-bottom:20px;box-shadow:0 1px 4px #0002}.card h2{margin-top:0;font-size:16px;color:#0b5394;border-bottom:2px solid #eee;padding-bottom:8px}label{display:block;font-size:13px;font-weight:bold;margin:10px 0 4px}input[type=text],input[type=password],select{width:100%;padding:8px;border:1px solid #ccc;border-radius:5px;font-size:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}.btn{display:inline-block;padding:9px 16px;border:0;border-radius:5px;cursor:pointer;font-size:14px;font-weight:bold;margin:6px 6px 0 0}.btn-primary{background:#0b5394;color:white}.btn-green{background:#2e7d32;color:white}.btn-gray{background:#666;color:white}.btn-red{background:#c62828;color:white}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #ccc;padding:6px 8px;font-size:13px;text-align:left}th{background:#f5f5f5}.muted{color:#777;font-size:13px}.row-actions button{padding:4px 10px;font-size:12px}.koko-row{display:flex;gap:6px;margin-bottom:6px;align-items:center}.koko-row input{flex:1}.koko-row .btn{margin:0}#loginScreen{position:fixed;inset:0;background:#0b5394;display:flex;align-items:center;justify-content:center;z-index:999}.login-box{background:white;padding:30px;border-radius:10px;width:320px;text-align:center;box-shadow:0 4px 20px #0005}.login-box h2{color:#0b5394;margin-top:0}#app{display:none}.banner{padding:10px 16px;border-radius:6px;font-size:13px;margin-bottom:16px}.banner-ok{background:#d4edda;color:#155724;border:1px solid #b7dfc0}.banner-warn{background:#fff3cd;color:#856404;border:1px solid #ffe69c}#sijilArea{display:none}.sijil{width:210mm;min-height:297mm;margin:0 auto;padding:22mm 20mm;background:white;color:black;font-size:14px}.sijil-header{text-align:center;margin-bottom:35px}.sijil-header img{max-height:140px;margin:0 auto 8px;display:block}.sijil-sekolah{font-size:22px;font-weight:bold}.sijil-kluster{font-size:20px;font-style:italic;margin-bottom:10px}.sijil-title,.sijil-sub{font-size:20px;font-weight:bold}.sijil-title{letter-spacing:1px;margin-top:10px}.sijil ol{padding:0;list-style:none;margin:20px 0}.sijil ol li{display:flex;margin-bottom:9px}.sijil .no{width:26px}.sijil .lbl{width:280px}.sijil .val{flex:1}.sijil .val:before{content:": "}.sijil .val ul{margin:0;padding-left:18px}.sign{margin-top:55px}.sign .line{margin-top:45px}@media(max-width:700px){.grid{grid-template-columns:1fr}}@media print{body{background:white}header,.container,#loginScreen{display:none!important}#sijilArea{display:block!important}.sijil{border:0;page-break-after:always}}
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; margin: 0; background: #f0f2f5; color: #1a1a1a; }
+  header { background: #0b5394; color: #fff; padding: 16px 24px; display:flex; justify-content:space-between; align-items:center;}
+  header h1 { margin: 0; font-size: 20px; }
+  header .who { font-size:13px; opacity:.9; }
+  .container { max-width: 1100px; margin: 20px auto; padding: 0 16px; }
+  .card { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+  .card h2 { margin-top: 0; font-size: 16px; color: #0b5394; border-bottom: 2px solid #eee; padding-bottom: 8px; }
+  label { display: block; font-size: 13px; font-weight: bold; margin: 10px 0 4px; }
+  input[type=text], input[type=date], input[type=password], select, textarea {
+    width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px;
+  }
+  input:disabled { background: #eee; color: #555; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+  .btn { display: inline-block; padding: 9px 16px; border: none; border-radius: 5px; cursor: pointer;
+         font-size: 14px; font-weight: bold; margin: 6px 6px 0 0; }
+  .btn-primary { background: #0b5394; color: #fff; }
+  .btn-green { background: #2e7d32; color: #fff; }
+  .btn-gray { background: #666; color: #fff; }
+  .btn-red { background: #c62828; color: #fff; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; font-size: 13px; text-align: left; }
+  th { background: #f5f5f5; }
+  .muted { color: #777; font-size: 13px; }
+  .row-actions button { padding: 4px 10px; font-size: 12px; }
+  @media(max-width:700px){ .grid{grid-template-columns:1fr;} }
+
+  /* baris pencapaian kokurikulum */
+  .koko-row { display:flex; gap:6px; margin-bottom:6px; align-items:center; }
+  .koko-row input { flex:1; }
+  .koko-row .btn { margin:0; }
+
+  /* ---- Skrin Log Masuk ---- */
+  #loginScreen { position:fixed; inset:0; background:#0b5394; display:flex; align-items:center; justify-content:center; z-index:999; }
+  .login-box { background:#fff; padding:30px; border-radius:10px; width:320px; text-align:center; box-shadow:0 4px 20px rgba(0,0,0,.3); }
+  .login-box h2 { color:#0b5394; margin-top:0; }
+  #app { display:none; }
+
+  /* Banner status API */
+  .banner { padding:10px 16px; border-radius:6px; font-size:13px; margin-bottom:16px; }
+  .banner-warn { background:#fff3cd; color:#856404; border:1px solid #ffe69c; }
+  .banner-ok { background:#d4edda; color:#155724; border:1px solid #b7dfc0; }
+
+  /* ---------- SIJIL (CETAK) ---------- */
+  #sijilArea { display: none; }
+  .sijil {
+    width: 210mm; min-height: 297mm; margin: 0 auto; padding: 22mm 20mm; background: #fff;
+    color: #000; font-size: 14px;
+  }
+  .sijil-header { text-align: center; margin-bottom: 35px; }
+  .sijil-header img { max-height: 140px; margin-bottom: 8px; display:block; margin-left:auto; margin-right:auto; }
+  .sijil-sekolah { font-size: 22px; font-weight: bold; }
+  .sijil-kluster { font-size: 20px; font-style: italic; margin-bottom: 10px; }
+  .sijil-title { font-size: 20px; font-weight: bold; letter-spacing: 1px; margin-top: 10px; }
+  .sijil-sub { font-size: 20px; font-weight: bold; }
+  .sijil ol { padding-left: 0; list-style: none; margin: 20px 0; }
+  .sijil ol li { display: flex; margin-bottom: 9px; }
+  .sijil .no { width: 26px; }
+  .sijil .lbl { width: 280px; }
+  .sijil .val { flex: 1; }
+  .sijil .val::before { content: ": "; }
+  .sijil .val ul { margin: 0; padding-left: 18px; }
+  .sign { margin-top: 55px; }
+  .sign .line { margin-top: 45px; }
+
+  @media print {
+    body { background: #fff; }
+    header, .container, #loginScreen { display: none !important; }
+    #sijilArea { display: block !important; }
+    .sijil { border: none; page-break-after: always; }
+  }
 </style>
 </head>
 <body>
-<div id="loginScreen"><div class="login-box"><h2>🎓 Log Masuk</h2><p class="muted">Sistem Sijil Berhenti Sekolah</p><input type="password" id="passInput" placeholder="Kata laluan" onkeydown="if(event.key==='Enter')login()"><div id="loginErr" style="color:#c62828;font-size:13px;margin-top:6px"></div><button class="btn btn-primary" style="width:100%;margin-top:12px" onclick="login()">Masuk</button></div></div>
-<div id="app"><header><div><h1>🎓 Sistem Sijil Berhenti Sekolah</h1><div class="who" id="whoami"></div></div><button class="btn btn-gray" style="margin:0" onclick="logout()">🚪 Log Keluar</button></header>
-<div class="container"><div id="apiBanner"></div>
-<div class="card"><h2>⚙️ Tetapan Sekolah &amp; Logo</h2><div class="grid"><div><label>Nama Sekolah</label><input type="text" id="setNamaSekolah"></div><div><label>Nama Guru Besar (tetap)</label><input type="text" value="NOR HAMIZAH BINTI DAUD" disabled></div><div><label>Tahun Sijil</label><input type="text" id="setTahun" placeholder="cth: 2026"></div><div><label>Logo Sekolah</label><input type="file" id="setLogo" accept="image/*"></div></div><img id="logoPreview" style="max-height:70px;margin-top:10px;display:none"><div><button class="btn btn-gray" onclick="simpanTetapan()">💾 Simpan Tetapan</button></div></div>
-<div class="card"><h2 id="formTitle">📝 Tambah Maklumat Murid</h2><input type="hidden" id="editId"><div class="grid"><div><label>Kelas</label><select id="f_kelas"></select></div><div><label>Nama Penuh Murid</label><input type="text" id="f_nama"></div><div><label>No. Pengenalan (K/P)</label><input type="text" id="f_kp"></div><div><label>ID Murid</label><input type="text" id="f_idmurid"></div><div><label>Tarikh Lahir</label><input type="text" id="f_tarikhlahir" placeholder="cth: 19-07-2014"></div><div><label>Tarikh Masuk Sekolah</label><input type="text" id="f_tarikhmasuk" placeholder="cth: 20-01-2021"></div><div><label>Tarikh Tamat Sekolah</label><input type="text" id="f_tarikhtamat" placeholder="cth: 04-12-2026"></div><div><label>Sebab Berhenti</label><input type="text" id="f_sebab" placeholder="cth: TAMAT SEKOLAH RENDAH"></div><div><label>Kelakuan</label><input type="text" id="f_kelakuan" placeholder="cth: BAIK"></div><div><label>Pencapaian Akademik</label><input type="text" id="f_akademik"></div><div><label>Program Bacaan NILAM</label><input type="text" id="f_nilam"></div></div><label>Kebolehan &amp; Pencapaian Kokurikulum</label><div id="kokoList"></div><button type="button" class="btn btn-green" onclick="tambahKoko()">➕ Tambah Pencapaian</button><div style="margin-top:12px"><button class="btn btn-primary" onclick="simpanMurid()">💾 Simpan Murid</button><button class="btn btn-gray" onclick="resetForm()">🧹 Kosongkan Borang</button></div></div>
-<div class="card"><h2 id="senaraiTitle">👥 Senarai Murid <button class="btn btn-gray" style="float:right;margin:0" onclick="muatData()">🔄 Muat Semula</button></h2><div id="senaraiStatus" class="muted">Memuatkan data...</div><table id="tblMurid" style="display:none"><thead><tr><th>#</th><th>Nama Murid</th><th>No. Pengenalan</th><th>Kelas</th><th>Tindakan</th></tr></thead><tbody></tbody></table></div></div></div><div id="sijilArea"></div>
+
+<!-- ===== SKRIN LOG MASUK ===== -->
+<div id="loginScreen">
+  <div class="login-box">
+    <h2>🎓 Log Masuk</h2>
+    <p class="muted">Sistem Sijil Berhenti Sekolah</p>
+    <input type="password" id="passInput" placeholder="Kata laluan" onkeydown="if(event.key==='Enter')login()">
+    <div id="loginErr" style="color:#c62828;font-size:13px;margin-top:6px;"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:12px" onclick="login()">Masuk</button>
+  </div>
+</div>
+
+<!-- ===== APLIKASI ===== -->
+<div id="app">
+<header>
+  <div>
+    <h1>🎓 Sistem Sijil Berhenti Sekolah</h1>
+    <div class="who" id="whoami"></div>
+  </div>
+  <button class="btn btn-gray" style="margin:0" onclick="logout()">🚪 Log Keluar</button>
+</header>
+
+<div class="container">
+
+  <div id="apiBanner"></div>
+
+  <!-- Tetapan Sekolah -->
+  <div class="card">
+    <h2>⚙️ Tetapan Sekolah &amp; Logo</h2>
+    <div class="grid">
+      <div>
+        <label>Nama Sekolah</label>
+        <input type="text" id="setNamaSekolah" placeholder="cth: SEKOLAH KEBANGSAAN JALAN DATUK PALEMBANG">
+      </div>
+      <div>
+        <label>Nama Guru Besar (tetap)</label>
+        <input type="text" id="setGuruBesar" value="NOR HAMIZAH BINTI DAUD" disabled>
+      </div>
+      <div>
+        <label>Tahun Sijil</label>
+        <input type="text" id="setTahun" placeholder="cth: 2026">
+      </div>
+      <div>
+        <label>Logo Sekolah (pilihan — logo rasmi sudah tetap)</label>
+        <input type="file" id="setLogo" accept="image/*">
+      </div>
+    </div>
+    <img id="logoPreview" style="max-height:70px;margin-top:10px;display:none">
+    <div><button class="btn btn-gray" onclick="simpanTetapan()">💾 Simpan Tetapan</button></div>
+    <p class="muted">Nota: Logo &amp; nama sekolah rasmi sudah ditetapkan dalam sistem — semua guru boleh terus cetak dengan logo. Tetapan di sini hanya untuk menggantikan jika perlu.</p>
+  </div>
+
+  <!-- Borang Murid -->
+  <div class="card">
+    <h2 id="formTitle">📝 Tambah Maklumat Murid</h2>
+    <input type="hidden" id="editId" value="">
+    <div class="grid">
+      <div>
+        <label>Kelas</label>
+        <select id="f_kelas"></select>
+      </div>
+      <div><label>1. Nama Penuh Murid</label><input type="text" id="f_nama"></div>
+      <div><label>2. No. Pengenalan (K/P)</label><input type="text" id="f_kp"></div>
+      <div><label>3. ID Murid</label><input type="text" id="f_idmurid"></div>
+      <div><label>4. Tarikh Lahir</label><input type="text" id="f_tarikhlahir" placeholder="cth: 19-07-2014"></div>
+      <div><label>5. Tarikh Masuk Sekolah</label><input type="text" id="f_tarikhmasuk" placeholder="cth: 20-01-2021"></div>
+      <div><label>6. Tarikh Tamat Sekolah</label><input type="text" id="f_tarikhtamat" placeholder="cth: 04-12-2026"></div>
+      <div><label>7. Sebab Berhenti</label><input type="text" id="f_sebab" placeholder="cth: TAMAT SEKOLAH RENDAH"></div>
+      <div><label>8. Kelakuan</label><input type="text" id="f_kelakuan" placeholder="cth: BAIK"></div>
+    </div>
+
+    <div class="grid">
+      <div><label>9. Pencapaian Akademik</label><input type="text" id="f_akademik"></div>
+      <div><label>11. Program Bacaan NILAM</label><input type="text" id="f_nilam"></div>
+    </div>
+
+    <!-- Medan 11: berbilang pencapaian kokurikulum -->
+    <div>
+      <label>10. Kebolehan &amp; Pencapaian Kokurikulum</label>
+      <div id="kokoList"></div>
+      <button type="button" class="btn btn-green" onclick="tambahKoko()">➕ Tambah Pencapaian</button>
+    </div>
+
+    <div style="margin-top:12px">
+      <button class="btn btn-primary" onclick="simpanMurid()">💾 Simpan Murid</button>
+      <button class="btn btn-gray" onclick="resetForm()">🧹 Kosongkan Borang</button>
+    </div>
+  </div>
+
+  <!-- Senarai Murid -->
+  <div class="card">
+    <h2 id="senaraiTitle">👥 Senarai Murid
+      <button class="btn btn-gray" style="float:right;margin:0" onclick="muatData()">🔄 Muat Semula</button>
+    </h2>
+    <div id="senaraiStatus" class="muted">Memuatkan data...</div>
+    <table id="tblMurid" style="display:none">
+      <thead><tr><th>#</th><th>Nama Murid</th><th>No. Pengenalan</th><th>Kelas</th><th>Tindakan</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+</div>
+</div>
+
+<!-- Kawasan sijil untuk cetak -->
+<div id="sijilArea"></div>
+
 <script>
-const API_URL='https://script.google.com/macros/s/AKfycbxZ_GgrB8_hsErzqlMTaMinpU4iq2Bh89243qCzB6t4XZvt2oUbwD-lYIkW8siI7dOZ/exec';
-const LOGO_TETAP='logo.png',NAMA_SEKOLAH_TETAP='SEKOLAH KEBANGSAAN JALAN DATUK PALEMBANG';
-const AKAUN=[{pass:'Admin@2026',kelas:'*',nama:'Admin / Guru Besar',role:'admin'},{pass:'Alfa2026',kelas:'6 ALFA',nama:'Pn. Toibah binti Abdul Manah'},{pass:'Beta2026',kelas:'6 BETA',nama:'Pn. Fadilah binti Amat'},{pass:'Delta2026',kelas:'6 DELTA',nama:'Pn. Rahayu binti Ibrahim'},{pass:'Gamma2026',kelas:'6 GAMMA',nama:'Pn. Norizah binti Mat Said'},{pass:'Omega2026',kelas:'6 OMEGA',nama:'Pn. Elmi binti Che Mahmood'},{pass:'Sigma2026',kelas:'6 SIGMA',nama:'Pn. Lai Suk Fah'}];
-const SEMUA_KELAS=['6 ALFA','6 BETA','6 DELTA','6 GAMMA','6 OMEGA','6 SIGMA'];
-const FIELDS=['nama','kp','idmurid','tarikhlahir','tarikhmasuk','tarikhtamat','sebab','kelakuan','akademik','kokurikulum','nilam','kelas'];
-let SENARAI=[],USER=null;const LS_SET='sijil_tetapan';
-function samaKelas(a,b){return String(a||'').trim().toUpperCase()===String(b||'').trim().toUpperCase()}
-function login(){const a=AKAUN.find(x=>x.pass===passInput.value);if(!a){loginErr.textContent='Kata laluan salah. Cuba lagi.';return}USER=a;sessionStorage.setItem('sijil_auth',JSON.stringify(a));loginScreen.style.display='none';app.style.display='block';mula()}
-function logout(){sessionStorage.removeItem('sijil_auth');location.reload()}
-(function(){try{USER=JSON.parse(sessionStorage.getItem('sijil_auth'))}catch(e){USER=null}if(USER){loginScreen.style.display='none';app.style.display='block'}})();
-function isAdmin(){return USER&&USER.role==='admin'}
-function setupUI(){whoami.textContent=USER.nama+(isAdmin()?' (Semua Kelas)':' — '+USER.kelas);f_kelas.innerHTML='';(isAdmin()?SEMUA_KELAS:[USER.kelas]).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;f_kelas.appendChild(o)});if(!isAdmin())f_kelas.value=USER.kelas;senaraiTitle.childNodes[0].nodeValue=isAdmin()?'👥 Senarai Murid (Semua Kelas) ':'👥 Senarai Murid — '+USER.kelas+' '}
-function getTetapan(){return JSON.parse(localStorage.getItem(LS_SET)||'{}')}function setTetapan(o){localStorage.setItem(LS_SET,JSON.stringify(o))}
-function loadTetapan(){const t=getTetapan();setNamaSekolah.value=t.namaSekolah||NAMA_SEKOLAH_TETAP;setTahun.value=t.tahun||'2026';logoPreview.src=t.logo||LOGO_TETAP;logoPreview.style.display='block'}
-setLogo.addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=x=>{logoPreview.src=x.target.result;logoPreview.style.display='block';logoPreview.dataset.data=x.target.result};r.readAsDataURL(f)});
-function simpanTetapan(){const t=getTetapan();setTetapan({namaSekolah:setNamaSekolah.value.trim(),tahun:setTahun.value.trim(),logo:logoPreview.dataset.data||t.logo||''});alert('Tetapan disimpan!')}
-function paparBanner(){apiBanner.innerHTML='<div class="banner banner-ok">✅ Bersambung ke pangkalan data (Google Sheet).</div>'}
-function keDDMMYYYY(v){if(!v)return'';const s=String(v).trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[3]+'-'+m[2]+'-'+m[1];m=s.match(/^(\d{2})[-\/](\d{2})[-\/](\d{4})/);return m?m[1]+'-'+m[2]+'-'+m[3]:s}
-const KOKO_PISAH=' | ';function barisKoko(nilai){const w=document.createElement('div');w.className='koko-row';const i=document.createElement('input');i.type='text';i.className='koko-input';i.placeholder='cth: Johan Bola Sepak MSSD 2025';i.value=nilai||'';const b=document.createElement('button');b.type='button';b.className='btn btn-red';b.textContent='✖';b.onclick=()=>{w.remove();if(!kokoList.children.length)tambahKoko()};w.append(i,b);return w}
-function tambahKoko(v){kokoList.appendChild(barisKoko(v))}function setKoko(s){kokoList.innerHTML='';const a=String(s||'').split(/\s*\|\s*|\r?\n/).map(x=>x.trim()).filter(Boolean);if(!a.length)tambahKoko('');else a.forEach(tambahKoko)}function bacaKoko(){return[...kokoList.querySelectorAll('.koko-input')].map(x=>x.value.trim()).filter(Boolean).join(KOKO_PISAH)}
-function bacaBorang(){const m={};FIELDS.forEach(f=>{if(f!=='kokurikulum'){const e=document.getElementById('f_'+f);if(e)m[f]=e.value}});m.kokurikulum=bacaKoko();return m}
-function isiBorang(m={}){FIELDS.forEach(f=>{if(f==='kokurikulum')return;const e=document.getElementById('f_'+f);if(e)e.value=['tarikhlahir','tarikhmasuk','tarikhtamat'].includes(f)?keDDMMYYYY(m[f]):(m[f]||'')});setKoko(m.kokurikulum||'');if(!isAdmin())f_kelas.value=USER.kelas}
-function resetForm(){isiBorang();editId.value='';formTitle.textContent='📝 Tambah Maklumat Murid'}
-async function simpanMurid(){const m=bacaBorang();if(!m.nama.trim()){alert('Sila isi Nama Penuh Murid.');return}if(!isAdmin())m.kelas=USER.kelas;if(!m.kelas){alert('Sila pilih Kelas.');return}const edit=editId.value!=='';if(edit)m.id=editId.value;try{const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({action:edit?'update':'add',murid:m})});const j=await r.json();if(j.ok){resetForm();await muatData();alert('Data murid disimpan!')}else alert('Ralat: '+(j.error||'tidak diketahui'))}catch(e){alert('Ralat sambungan: '+e)}}
-function editMurid(id){const m=SENARAI.find(x=>String(x.id)===String(id));if(!m)return;isiBorang(m);editId.value=id;formTitle.textContent='✏️ Kemas Kini Maklumat Murid';window.scrollTo({top:0,behavior:'smooth'})}
-async function padamMurid(id){if(!confirm('Padam murid ini?'))return;try{const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'delete',id})});const j=await r.json();if(j.ok)await muatData();else alert('Ralat: '+(j.error||''))}catch(e){alert('Ralat sambungan: '+e)}}
-async function muatData(){senaraiStatus.textContent='Memuatkan data...';try{const r=await fetch(API_URL),j=await r.json(),a=j.data||[];SENARAI=isAdmin()?a:a.filter(m=>samaKelas(m.kelas,USER.kelas));render()}catch(e){senaraiStatus.textContent='Ralat memuatkan data: '+e}}
-function render(){const tb=tblMurid.querySelector('tbody');tb.innerHTML='';if(!SENARAI.length){senaraiStatus.textContent='Belum ada data murid.';senaraiStatus.style.display='block';tblMurid.style.display='none';return}senaraiStatus.style.display='none';tblMurid.style.display='table';SENARAI.forEach((m,i)=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${i+1}</td><td>${m.nama||''}</td><td>${m.kp||''}</td><td>${m.kelas||''}</td><td class="row-actions"><button class="btn btn-gray" onclick="editMurid('${m.id}')">Edit</button><button class="btn btn-green" onclick="cetak('${m.id}')">Cetak</button><button class="btn btn-red" onclick="padamMurid('${m.id}')">Padam</button></td>`;tb.appendChild(tr)})}
-function fmt(v){return keDDMMYYYY(v)}function li(n,l,v){return `<li><span class="no">${n}.</span><span class="lbl">${l}</span><span class="val">${v||''}</span></li>`}
-function liKoko(n,l,s){const a=String(s||'').split(/\s*\|\s*|\r?\n/).map(x=>x.trim()).filter(Boolean);const v=a.length>1?'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>':(a[0]||'');return `<li><span class="no">${n}.</span><span class="lbl">${l}</span><span class="val">${v}</span></li>`}
-function cetak(id){const m=SENARAI.find(x=>String(x.id)===String(id));if(!m)return;const t=getTetapan(),nama=t.namaSekolah||NAMA_SEKOLAH_TETAP,logoSrc=t.logo||LOGO_TETAP,logo=logoSrc?`<img src="${logoSrc}">`:'';sijilArea.innerHTML=`<div class="sijil"><div class="sijil-header">${logo}<div class="sijil-sekolah">${nama}</div><div class="sijil-kluster">SEKOLAH KLUSTER KECEMERLANGAN</div><div class="sijil-title">SIJIL BERHENTI SEKOLAH</div><div class="sijil-sub">TAHUN ${t.tahun||'2026'}</div></div><ol>${li(1,'NAMA PENUH MURID',m.nama)}${li(2,'NO. PENGENALAN (K/P)',m.kp)}${li(3,'ID MURID',m.idmurid)}${li(4,'TARIKH LAHIR',fmt(m.tarikhlahir))}${li(5,'TARIKH MASUK SEKOLAH',fmt(m.tarikhmasuk)}${li(6,'TARIKH TAMAT SEKOLAH',fmt(m.tarikhtamat))}${li(7,'KELAS',m.kelas)}${li(8,'SEBAB BERHENTI',m.sebab)}${li(9,'KELAKUAN',m.kelakuan)}${li(10,'PENCAPAIAN AKADEMIK',m.akademik)}${liKoko(11,'KEBOLEHAN &amp; PENCAPAIAN KOKURIKULUM',m.kokurikulum)}${li(12,'PROGRAM BACAAN NILAM',m.nilam)}</ol><div class="sign"><div>........................................................</div><div>(NOR HAMIZAH BINTI DAUD)</div><div>GURU BESAR</div><div>${nama}</div><div class="line">TARIKH : ........................................</div></div></div>`;window.print()}
-function mula(){setupUI();loadTetapan();paparBanner();setKoko('');muatData()}if(USER)mula();
-</script></body></html>
+/* ============================================================
+   TETAPAN PENTING
+   ============================================================ */
+const API_URL = 'https://script.google.com/macros/s/AKfycbxZ_GgrB8_hsErzqlMTaMinpU4iq2Bh89243qCzB6t4XZvt2oUbwD-lYIkW8siI7dOZ/exec';
+
+// Logo & nama sekolah RASMI (tetap dalam kod — semua guru dapat automatik)
+const LOGO_TETAP = 'logo.png';
+const NAMA_SEKOLAH_TETAP = 'SEKOLAH KEBANGSAAN JALAN DATUK PALEMBANG';
+
+// Senarai guru + kelas + kata laluan (role 'admin' = nampak semua kelas)
+// PENTING: nama kelas mesti sama dengan yang ada dalam Google Sheet (lajur 'kelas')
+const AKAUN = [
+  { pass:'Admin@2026', kelas:'*',       nama:'Admin / Guru Besar', role:'admin' },
+  { pass:'Alfa2026',   kelas:'6 ALFA',  nama:'Pn. Toibah binti Abdul Manah' },
+  { pass:'Beta2026',   kelas:'6 BETA',  nama:'Pn. Fadilah binti Amat' },
+  { pass:'Delta2026',  kelas:'6 DELTA', nama:'Pn. Rahayu binti Ibrahim' },
+  { pass:'Gamma2026',  kelas:'6 GAMMA', nama:'Pn. Norizah binti Mat Said' },
+  { pass:'Omega2026',  kelas:'6 OMEGA', nama:'Pn. Elmi binti Che Mahmood' },
+  { pass:'Sigma2026',  kelas:'6 SIGMA', nama:'Pn. Lai Suk Fah' }
+];
+const SEMUA_KELAS = ['6 ALFA','6 BETA','6 DELTA','6 GAMMA','6 OMEGA','6 SIGMA'];
+/* ============================================================ */
+
+const LS_SET = 'sijil_tetapan';
+// 14 medan mengikut susunan Google Sheet
+const FIELDS = ['nama','kp','idmurid','tarikhlahir','tarikhmasuk','tarikhtamat',
+  'sebab','kelakuan','akademik','kokurikulum','nilam','kelas'];
+// medan yang guna kotak biasa (bukan kokurikulum)
+const SIMPLE_FIELDS = FIELDS.filter(f => f !== 'kokurikulum');
+let SENARAI = [];
+let USER = null;
+
+// bandingkan kelas tanpa peduli huruf besar/kecil & ruang lebih
+function samaKelas(a, b){
+  return String(a||'').trim().toUpperCase() === String(b||'').trim().toUpperCase();
+}
+
+// ---- Log Masuk ----
+function login(){
+  const p = passInput.value;
+  const akaun = AKAUN.find(a => a.pass === p);
+  if(akaun){
+    USER = akaun;
+    sessionStorage.setItem('sijil_auth', JSON.stringify(akaun));
+    loginScreen.style.display='none';
+    app.style.display='block';
+    mula();
+  } else {
+    loginErr.textContent = 'Kata laluan salah. Cuba lagi.';
+  }
+}
+function logout(){ sessionStorage.removeItem('sijil_auth'); location.reload(); }
+(function(){
+  const saved = sessionStorage.getItem('sijil_auth');
+  if(saved){
+    try { USER = JSON.parse(saved); } catch(e){ USER = null; }
+    if(USER){ loginScreen.style.display='none'; app.style.display='block'; }
+  }
+})();
+
+function isAdmin(){ return USER && USER.role === 'admin'; }
+
+function setupUI(){
+  whoami.textContent = USER ? (USER.nama + (isAdmin() ? ' (Semua Kelas)' : ' — ' + USER.kelas)) : '';
+  const sel = document.getElementById('f_kelas');
+  sel.innerHTML = '';
+  const senaraiKelas = isAdmin() ? SEMUA_KELAS : [USER.kelas];
+  senaraiKelas.forEach(k=>{
+    const o=document.createElement('option'); o.value=k; o.textContent=k; sel.appendChild(o);
+  });
+  if(!isAdmin()) sel.value = USER.kelas;
+  senaraiTitle.childNodes[0].nodeValue = isAdmin()
+    ? '👥 Senarai Murid (Semua Kelas) '
+    : '👥 Senarai Murid — ' + USER.kelas + ' ';
+}
+
+// ---- Tetapan (localStorage) ----
+function getTetapan(){ return JSON.parse(localStorage.getItem(LS_SET) || '{}'); }
+function setTetapan(o){ localStorage.setItem(LS_SET, JSON.stringify(o)); }
+function loadTetapan(){
+  const t = getTetapan();
+  setNamaSekolah.value = t.namaSekolah || NAMA_SEKOLAH_TETAP;
+  setTahun.value = t.tahun || '2026';
+  if(t.logo){ logoPreview.src = t.logo; logoPreview.style.display='block'; }
+  else { logoPreview.src = LOGO_TETAP; logoPreview.style.display='block'; }
+}
+setLogo.addEventListener('change', e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=ev=>{ logoPreview.src=ev.target.result; logoPreview.style.display='block'; logoPreview.dataset.data=ev.target.result; };
+  r.readAsDataURL(f);
+});
+function simpanTetapan(){
+  const t=getTetapan();
+  setTetapan({ namaSekolah:setNamaSekolah.value.trim(), tahun:setTahun.value.trim(), logo:logoPreview.dataset.data||t.logo||'' });
+  alert('Tetapan disimpan!');
+}
+
+// ---- Semak API ----
+function apiSedia(){ return API_URL && API_URL.indexOf('http')===0; }
+function paparBanner(){
+  if(apiSedia()){
+    apiBanner.innerHTML='<div class="banner banner-ok">✅ Bersambung ke pangkalan data (Google Sheet).</div>';
+  } else {
+    apiBanner.innerHTML='<div class="banner banner-warn">⚠️ API belum disambung.</div>';
+  }
+}
+
+// Tukar apa-apa format tarikh ke DD-MM-YYYY (untuk paparan borang)
+function keDDMMYYYY(v){
+  if(!v) return '';
+  const s = String(v).trim();
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(m){ return m[3] + '-' + m[2] + '-' + m[1]; }
+  m = s.match(/^(\d{2})[-\/](\d{2})[-\/](\d{4})/);
+  if(m){ return m[1] + '-' + m[2] + '-' + m[3]; }
+  return s;
+}
+
+/* ---- Medan 11: Kokurikulum (berbilang baris) ---- */
+const KOKO_PISAH = ' | ';
+
+function barisKoko(nilai){
+  const wrap = document.createElement('div');
+  wrap.className = 'koko-row';
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.className = 'koko-input';
+  inp.placeholder = 'cth: Johan Bola Sepak MSSD 2025';
+  inp.value = nilai || '';
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn btn-red';
+  btn.textContent = '✖';
+  btn.onclick = function(){ wrap.remove(); if(kokoList.children.length===0) tambahKoko(); };
+  wrap.appendChild(inp);
+  wrap.appendChild(btn);
+  return wrap;
+}
+function tambahKoko(nilai){
+  kokoList.appendChild(barisKoko(nilai));
+}
+function setKoko(teks){
+  kokoList.innerHTML = '';
+  const senarai = String(teks||'')
+    .split(/\s*\|\s*|\r?\n/)
+    .map(s=>s.trim())
+    .filter(s=>s.length>0);
+  if(senarai.length===0){ tambahKoko(''); return; }
+  senarai.forEach(s=>tambahKoko(s));
+}
+function bacaKoko(){
+  const senarai = [];
+  kokoList.querySelectorAll('.koko-input').forEach(inp=>{
+    const v = inp.value.trim();
+    if(v) senarai.push(v);
+  });
+  return senarai.join(KOKO_PISAH);
+}
+
+// ---- Borang ----
+function bacaBorang(){
+  const m={};
+  SIMPLE_FIELDS.forEach(f=>{
+    const el = document.getElementById('f_'+f);
+    if(el) m[f]=el.value;
+  });
+  m.kokurikulum = bacaKoko();
+  return m;
+}
+function isiBorang(m){
+  const dateFields = ['tarikhlahir','tarikhmasuk','tarikhtamat'];
+  SIMPLE_FIELDS.forEach(f=>{
+    const el = document.getElementById('f_'+f);
+    if(el){
+      let val = (m&&m[f])||'';
+      if(dateFields.indexOf(f) !== -1) val = keDDMMYYYY(val);
+      el.value = val;
+    }
+  });
+  setKoko(m ? m.kokurikulum : '');
+  if(!isAdmin()) document.getElementById('f_kelas').value = USER.kelas;
+}
+function resetForm(){
+  isiBorang({}); editId.value='';
+  if(!isAdmin()) document.getElementById('f_kelas').value = USER.kelas;
+  formTitle.textContent='📝 Tambah Maklumat Murid';
+}
+
+async function simpanMurid(){
+  const m=bacaBorang();
+  if(!m.nama.trim()){ alert('Sila isi Nama Penuh Murid.'); return; }
+  if(!apiSedia()){ alert('API belum disambung.'); return; }
+  if(!isAdmin()) m.kelas = USER.kelas;
+  if(!m.kelas){ alert('Sila pilih Kelas.'); return; }
+  const isEdit = editId.value !== '';
+  if(isEdit) m.id = editId.value;
+  try{
+    const res = await fetch(API_URL, {
+      method:'POST',
+      body: JSON.stringify({ action: isEdit?'update':'add', murid: m })
+    });
+    const j = await res.json();
+    if(j.ok){ resetForm(); await muatData(); alert('Data murid disimpan!'); }
+    else alert('Ralat: '+(j.error||'tidak diketahui'));
+  }catch(err){ alert('Ralat sambungan: '+err); }
+}
+
+function editMurid(id){
+  const m = SENARAI.find(x=>String(x.id)===String(id));
+  if(!m) return;
+  isiBorang(m); editId.value=id;
+  formTitle.textContent='✏️ Kemas Kini Maklumat Murid';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+async function padamMurid(id){
+  if(!confirm('Padam murid ini?')) return;
+  try{
+    const res = await fetch(API_URL, { method:'POST', body: JSON.stringify({ action:'delete', id:id }) });
+    const j = await res.json();
+    if(j.ok) await muatData(); else alert('Ralat: '+(j.error||''));
+  }catch(err){ alert('Ralat sambungan: '+err); }
+}
+
+async function muatData(){
+  if(!apiSedia()){ senaraiStatus.textContent='API belum disambung.'; senaraiStatus.style.display='block'; tblMurid.style.display='none'; return; }
+  senaraiStatus.textContent='Memuatkan data...'; senaraiStatus.style.display='block';
+  try{
+    const res = await fetch(API_URL);
+    const j = await res.json();
+    let semua = j.data || [];
+    if(isAdmin()){
+      SENARAI = semua;
+    } else {
+      SENARAI = semua.filter(m => samaKelas(m.kelas, USER.kelas));
+    }
+    render();
+  }catch(err){ senaraiStatus.textContent='Ralat memuatkan data: '+err; }
+}
+
+function render(){
+  const tb=tblMurid.querySelector('tbody'); tb.innerHTML='';
+  if(SENARAI.length===0){ senaraiStatus.textContent='Belum ada data murid.'; senaraiStatus.style.display='block'; tblMurid.style.display='none'; return; }
+  senaraiStatus.style.display='none'; tblMurid.style.display='table';
+  SENARAI.forEach((m,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${i+1}</td><td>${m.nama||''}</td><td>${m.kp||''}</td><td>${m.kelas||''}</td>
+      <td class="row-actions">
+        <button class="btn btn-gray" onclick="editMurid('${m.id}')">Edit</button>
+        <button class="btn btn-green" onclick="cetak('${m.id}')">Cetak</button>
+        <button class="btn btn-red" onclick="padamMurid('${m.id}')">Padam</button>
+      </td>`;
+    tb.appendChild(tr);
+  });
+}
+
+// ---- Cetak ----
+function fmt(d){ return keDDMMYYYY(d); }
+function li(n,l,v){ return `<li><span class="no">${n}.</span><span class="lbl">${l}</span><span class="val">${v||''}</span></li>`; }
+function liKoko(n,l,teks){
+  const senarai = String(teks||'').split(/\s*\|\s*|\r?\n/).map(s=>s.trim()).filter(s=>s.length>0);
+  let val = '';
+  if(senarai.length>1){ val = '<ul>' + senarai.map(s=>'<li>'+s+'</li>').join('') + '</ul>'; }
+  else { val = senarai[0] || ''; }
+  return `<li><span class="no">${n}.</span><span class="lbl">${l}</span><span class="val">${val}</span></li>`;
+}
+function cetak(id){
+  const m=SENARAI.find(x=>String(x.id)===String(id)); if(!m) return;
+  const t=getTetapan();
+  // Guna logo tersimpan (jika ada), jika tidak guna logo rasmi tetap
+  const logoSrc = t.logo || LOGO_TETAP;
+  const namaSekolah = t.namaSekolah || NAMA_SEKOLAH_TETAP;
+  const logo = logoSrc ? `<img src="${logoSrc}">` : '';
+  sijilArea.innerHTML=`
+  <div class="sijil">
+    <div class="sijil-header">${logo}
+      <div class="sijil-sekolah">${namaSekolah}</div>
+      <div class="sijil-kluster">SEKOLAH KLUSTER KECEMERLANGAN</div>
+      <div class="sijil-title">SIJIL BERHENTI SEKOLAH</div>
+      <div class="sijil-sub">TAHUN ${t.tahun||'2026'}</div>
+    </div>
+    <ol>
+      ${li(1,'NAMA PENUH MURID',m.nama)}
+      ${li(2,'NO. PENGENALAN (K/P)',m.kp)}
+      ${li(3,'ID MURID',m.idmurid)}
+      ${li(4,'TARIKH LAHIR',fmt(m.tarikhlahir))}
+      ${li(5,'TARIKH MASUK SEKOLAH',fmt(m.tarikhmasuk))}
+      ${li(6,'TARIKH TAMAT SEKOLAH',fmt(m.tarikhtamat))}
+      ${li(7,'KELAS',m.kelas)}
+      ${li(8,'SEBAB BERHENTI',m.sebab)}
+      ${li(9,'KELAKUAN',m.kelakuan)}
+      ${li(10,'PENCAPAIAN AKADEMIK',m.akademik)}
+      ${liKoko(11,'KEBOLEHAN &amp; PENCAPAIAN KOKURIKULUM',m.kokurikulum)}
+      ${li(12,'PROGRAM BACAAN NILAM',m.nilam)}
+    </ol>
+    <div class="sign">
+      <div>........................................................</div>
+      <div>(NOR HAMIZAH BINTI DAUD)</div>
+      <div>GURU BESAR</div>
+      <div>${namaSekolah}</div>
+      <div class="line">TARIKH : ........................................</div>
+    </div>
+  </div>`;
+  window.print();
+}
+
+// ---- Mula ----
+function mula(){ setupUI(); loadTetapan(); paparBanner(); setKoko(''); muatData(); }
+if(USER){ mula(); }
+</script>
+</body>
+</html>
