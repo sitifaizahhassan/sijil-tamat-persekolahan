@@ -448,9 +448,9 @@ function render(){
 // ---- Cetak ----
 function fmt(d){ return keDDMMYYYY(d); }
 function li(n,l,v){ return `<li><span class="no">${n}.</span><span class="lbl">${l}</span><span class="val">${v||''}</span></li>`; }
-function liKoko(n,l,teks){ const sn=String(teks||'').split(/\s*\|\s*|
+function liKoko(n,l,teks){ const sn=String(teks||'').split(String.fromCharCode(10)).join('|').split('|').map(s=>s.trim()).filter(s=>s.length>0); return `<li class="koko"><div class="kh"><span class="no">${n}.</span><span class="lbl">${l}</span><span>:</span></div><ul class="kl">${sn.map(s=>'<li>'+s+'</li>').join('')}</ul></li>`; } /*
 ?
-/).map(s=>s.trim()).filter(s=>s.length>0); return `<li class="koko"><div class="kh"><span class="no">${n}.</span><span class="lbl">${l}</span><span>:</span></div><ul class="kl">${sn.map(s=>'<li>'+s+'</li>').join('')}</ul></li>`; } function liKokuLama(n,l,teks){
+/).map(s=>s.trim()).filter(s=>s.length>0); return `<li class="koko"><div class="kh"><span class="no">${n}.</span><span class="lbl">${l}</span><span>:</span></div><ul class="kl">${sn.map(s=>'<li>'+s+'</li>').join('')}</ul></li>`; } */ function liKokuLama(n,l,teks){
   const senarai = String(teks||'').split(/\s*\|\s*|\r?\n/).map(s=>s.trim()).filter(s=>s.length>0);
   let val = '';
   if(senarai.length>1){ val = '<ul>' + senarai.map(s=>'<li>'+s+'</li>').join('') + '</ul>'; }
