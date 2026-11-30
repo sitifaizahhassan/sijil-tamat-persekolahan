@@ -74,8 +74,8 @@
   @page { size: A4; margin: 0; } @media print {
     body { background: #fff; }
     header, .container, #loginScreen { display: none !important; }
-    #sijilArea { display: block !important; }
-    .sijil { border: none; width: 210mm; height: 296mm; padding: 30mm 22mm 34mm 22mm; overflow: hidden; page-break-after: avoid; background: url(border.png) center / 140% 100% no-repeat; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #sijilArea { display: block !important; } .sijil:last-child { page-break-after: auto; }
+    .sijil { border: none; width: 210mm; height: 296mm; padding: 30mm 22mm 34mm 22mm; overflow: hidden; page-break-after: always; background: url(border.png) center / 140% 100% no-repeat; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 </style>
 </head>
@@ -174,7 +174,7 @@
     <h2 id="senaraiTitle">👥 Senarai Murid
       <button class="btn btn-gray" style="float:right;margin:0" onclick="muatData()">🔄 Muat Semula</button>
     </h2>
-    <div id="senaraiStatus" class="muted">Memuatkan data...</div>
+    <div id="boxCetak" style="display:none;margin:8px 0"><select id="pilihKelasCetak"><option>6 ALFA</option><option>6 BETA</option><option>6 DELTA</option><option>6 GAMMA</option><option>6 OMEGA</option><option>6 SIGMA</option></select> <button class="btn btn-green" style="margin:0" onclick="cetakKelas(pilihKelasCetak.value)">🖨️ Cetak Semua Sijil Kelas</button></div> <div id="senaraiStatus" class="muted">Memuatkan data...</div>
     <table id="tblMurid" style="display:none">
       <thead><tr><th>#</th><th>Nama Murid</th><th>No. Pengenalan</th><th>Kelas</th><th>Tindakan</th></tr></thead>
       <tbody></tbody>
@@ -421,7 +421,7 @@ async function muatData(){
     const j = await res.json();
     let semua = j.data || [];
     if(isAdmin()){
-      SENARAI = semua;
+      SENARAI = semua; boxCetak.style.display='block';
     } else {
       SENARAI = semua.filter(m => samaKelas(m.kelas, USER.kelas));
     }
@@ -457,7 +457,7 @@ function liKoko(n,l,teks){ const sn=String(teks||'').split(String.fromCharCode(1
   else { val = senarai[0] || ''; }
   return `<li><span class="no">${n}.</span><span class="lbl">${l}</span><span class="val">${val}</span></li>`;
 }
-function cetak(id){
+function cetakKelas(k){ const asal=window.print; const senarai=SENARAI.filter(m=>samaKelas(m.kelas,k)); if(!senarai.length){ alert('Tiada murid dalam kelas '+k); return; } window.print=function(){}; let hasil=''; senarai.forEach(m=>{ cetak(m.id); hasil+=sijilArea.innerHTML; }); window.print=asal; sijilArea.innerHTML=hasil; asal.call(window); } function cetak(id){
   const m=SENARAI.find(x=>String(x.id)===String(id)); if(!m) return;
   const t=getTetapan();
   // Guna logo tersimpan (jika ada), jika tidak guna logo rasmi tetap
